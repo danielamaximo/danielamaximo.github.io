@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <!-- Monograma "DM" minimalista — D em terracota, M em preto editorial -->
+  <rect width="32" height="32" rx="6" fill="#F8F5F0"/>
+  <text
+    x="16"
+    y="22"
+    font-family="Georgia, serif"
+    font-size="16"
+    font-style="italic"
+    font-weight="400"
+    text-anchor="middle"
+    fill="#C4522A"
+    letter-spacing="-1"
+  >DM</text>
+</svg>

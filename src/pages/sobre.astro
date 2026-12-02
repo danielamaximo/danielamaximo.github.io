@@ -1,0 +1,292 @@
+---
+// pages/sobre.astro — Bio, formação e processo criativo
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<BaseLayout
+  title="Sobre"
+  description="Daniela Máximo é ilustradora e designer editorial do Rio de Janeiro, com foco em livros infantis, publicações e projetos autorais."
+>
+  <Header />
+
+  <main id="main-content" class="sobre-main">
+    <!-- Headline section -->
+    <section class="sobre-hero container" aria-label="Apresentação">
+      <h1 class="sobre-titulo">
+        Daniela<br />
+        <em>Máximo</em>
+      </h1>
+      <p class="sobre-tagline">
+        Ilustradora &amp; designer editorial<br />
+        baseada no Rio de Janeiro.
+      </p>
+    </section>
+
+    <!-- Bio -->
+    <section class="sobre-bio container" aria-label="Biografia">
+      <div class="bio-grid">
+        <div class="bio-texto">
+          <p>
+            Trabalho na interseção entre imagem e narrativa — onde uma ilustração
+            pode dizer o que a palavra ainda está procurando. Comecei desenhando
+            para livros infantis, mas logo percebi que meu interesse estava em qualquer
+            superfície onde imagem e texto se encontram com intenção: revistas, capas,
+            projetos autorais, exposições.
+          </p>
+          <p>
+            Formada em Design pela ESDI/UERJ, com especialização em Ilustração Editorial
+            pelo London College of Communication. Desde 2018 atendo editoras, revistas
+            e projetos independentes no Brasil e em Portugal.
+          </p>
+          <p>
+            Quando não estou desenhando, estou provavelmente numa livraria, num museu
+            de história natural, ou tentando convencer alguém de que polvo são os
+            animais mais interessantes do planeta.
+          </p>
+        </div>
+
+        <aside class="bio-dados" aria-label="Dados e contato">
+          <dl class="dados-lista">
+            <div class="dado-item">
+              <dt>Cidade</dt>
+              <dd>Rio de Janeiro, Brasil</dd>
+            </div>
+            <div class="dado-item">
+              <dt>Atuação</dt>
+              <dd>
+                Livros infantis<br />
+                Design editorial<br />
+                Projetos autorais<br />
+                Encomendas
+              </dd>
+            </div>
+            <div class="dado-item">
+              <dt>Formação</dt>
+              <dd>
+                ESDI / UERJ — Design<br />
+                LCC London — Ilustração Editorial
+              </dd>
+            </div>
+            <div class="dado-item">
+              <dt>Contato</dt>
+              <dd>
+                <a href="mailto:oi@danielamaximo.com.br" class="dado-link">
+                  oi@danielamaximo.com.br
+                </a>
+              </dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Processo -->
+    <section class="sobre-processo container" aria-label="Processo criativo">
+      <h2 class="processo-titulo">Como trabalho</h2>
+
+      <ol class="processo-lista" role="list">
+        <li class="processo-item">
+          <span class="processo-num" aria-hidden="true">01</span>
+          <div class="processo-conteudo">
+            <h3>Escuta</h3>
+            <p>
+              Todo projeto começa com uma conversa. Quero entender não só o que
+              você precisa, mas por que precisa — qual a história por trás do pedido.
+            </p>
+          </div>
+        </li>
+        <li class="processo-item">
+          <span class="processo-num" aria-hidden="true">02</span>
+          <div class="processo-conteudo">
+            <h3>Pesquisa visual</h3>
+            <p>
+              Referências, paletas, texturas. Construo um universo visual antes
+              de traçar a primeira linha — isso evita direções erradas mais tarde.
+            </p>
+          </div>
+        </li>
+        <li class="processo-item">
+          <span class="processo-num" aria-hidden="true">03</span>
+          <div class="processo-conteudo">
+            <h3>Esboços e aprovação</h3>
+            <p>
+              Apresento 2 ou 3 rascunhos com direções distintas. Você escolhe,
+              eu refino — sem surpresas na entrega final.
+            </p>
+          </div>
+        </li>
+        <li class="processo-item">
+          <span class="processo-num" aria-hidden="true">04</span>
+          <div class="processo-conteudo">
+            <h3>Finalização</h3>
+            <p>
+              Arte final em alta resolução, entregue nos formatos que o seu projeto
+              precisa — impressão, digital, ou ambos.
+            </p>
+          </div>
+        </li>
+      </ol>
+    </section>
+  </main>
+
+  <Footer />
+</BaseLayout>
+
+<style>
+  /* Hero da página Sobre */
+  .sobre-hero {
+    padding-top: var(--space-20);
+    padding-bottom: var(--space-16);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .sobre-titulo {
+    font-family: var(--font-display);
+    font-size: clamp(var(--text-5xl), 10vw, var(--text-7xl));
+    font-style: italic;
+    font-weight: 400;
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+  }
+
+  .sobre-titulo em {
+    color: var(--color-accent);
+  }
+
+  .sobre-tagline {
+    margin-top: var(--space-6);
+    font-size: var(--text-xl);
+    line-height: var(--leading-snug);
+    color: var(--color-text-muted);
+  }
+
+  /* Bio grid: texto + dados lado a lado */
+  .sobre-bio {
+    padding-top: var(--space-20);
+    padding-bottom: var(--space-20);
+  }
+
+  .bio-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-12);
+  }
+
+  @media (min-width: 768px) {
+    .bio-grid {
+      grid-template-columns: 1fr auto;
+      gap: var(--space-16);
+      align-items: start;
+    }
+  }
+
+  .bio-texto {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    max-width: var(--max-width-text);
+  }
+
+  .bio-texto p {
+    font-size: var(--text-lg);
+    line-height: var(--leading-relaxed);
+    color: var(--color-text);
+  }
+
+  /* Dados laterais */
+  .bio-dados {
+    flex-shrink: 0;
+    min-width: 220px;
+  }
+
+  .dados-lista {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+
+  .dado-item dt {
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-widest);
+    text-transform: uppercase;
+    color: var(--color-accent);
+    font-weight: 500;
+    margin-bottom: var(--space-1);
+  }
+
+  .dado-item dd {
+    font-size: var(--text-sm);
+    line-height: var(--leading-relaxed);
+    color: var(--color-text-muted);
+  }
+
+  .dado-link {
+    color: var(--color-text-muted);
+    border-bottom: 1px solid transparent;
+    transition:
+      color var(--duration-fast),
+      border-color var(--duration-fast);
+  }
+
+  .dado-link:hover {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  /* Processo */
+  .sobre-processo {
+    padding-bottom: var(--space-24);
+    border-top: 1px solid var(--color-border);
+    padding-top: var(--space-16);
+  }
+
+  .processo-titulo {
+    font-family: var(--font-display);
+    font-size: var(--text-3xl);
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+    margin-bottom: var(--space-10);
+  }
+
+  .processo-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .processo-item {
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    gap: var(--space-6);
+    padding-block: var(--space-8);
+    border-top: 1px solid var(--color-border);
+    align-items: start;
+  }
+
+  .processo-num {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-border-strong);
+    letter-spacing: var(--tracking-wider);
+    padding-top: 3px; /* alinha com o h3 */
+  }
+
+  .processo-conteudo h3 {
+    font-size: var(--text-lg);
+    font-weight: 500;
+    color: var(--color-text);
+    margin-bottom: var(--space-2);
+  }
+
+  .processo-conteudo p {
+    font-size: var(--text-base);
+    line-height: var(--leading-relaxed);
+    color: var(--color-text-muted);
+    max-width: 55ch;
+  }
+</style>

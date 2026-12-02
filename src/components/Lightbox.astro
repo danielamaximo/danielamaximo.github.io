@@ -1,0 +1,370 @@
+---
+// Lightbox.astro — Modal de lightbox para galeria completa
+// Vanilla JS, navegação por teclado (setas/Esc), foco gerenciado
+// Usado nas páginas de trabalho individuais
+
+interface Props {
+  imagens: { src: string; alt: string }[];
+  trabalhoTitle: string;
+}
+
+const { imagens, trabalhoTitle } = Astro.props;
+---
+
+{imagens.length > 0 && (
+  <section class="lightbox-galeria" aria-label={`Galeria completa: ${trabalhoTitle}`}>
+    <div class="thumbs-grid" role="list">
+      {imagens.map((img, i) => (
+        <button
+          class="thumb-btn"
+          data-index={i}
+          aria-label={`Abrir imagem ${i + 1} de ${imagens.length}: ${img.alt}`}
+          role="listitem"
+        >
+          <img
+            src={img.src}
+            alt={img.alt}
+            loading="lazy"
+            class="thumb-img"
+            width="400"
+            height="300"
+          />
+          <span class="thumb-overlay" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>
+            </svg>
+          </span>
+        </button>
+      ))}
+    </div>
+
+    <!-- Modal lightbox -->
+    <div
+      id="lightbox-modal"
+      class="lightbox-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Visualização ampliada: ${trabalhoTitle}`}
+      aria-hidden="true"
+      tabindex="-1"
+    >
+      <div class="lightbox-backdrop" id="lightbox-backdrop"></div>
+
+      <div class="lightbox-content">
+        <!-- Botão fechar -->
+        <button class="lightbox-close" id="lightbox-close" aria-label="Fechar lightbox">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+
+        <!-- Navegação anterior -->
+        <button class="lightbox-nav lightbox-nav--prev" id="lightbox-prev" aria-label="Imagem anterior">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6"/>
+          </svg>
+        </button>
+
+        <!-- Imagem principal -->
+        <figure class="lightbox-figure">
+          <img id="lightbox-img" src="" alt="" class="lightbox-img" />
+          <figcaption id="lightbox-caption" class="lightbox-caption"></figcaption>
+        </figure>
+
+        <!-- Navegação próximo -->
+        <button class="lightbox-nav lightbox-nav--next" id="lightbox-next" aria-label="Próxima imagem">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 18l6-6-6-6"/>
+          </svg>
+        </button>
+
+        <!-- Contador -->
+        <div class="lightbox-counter" aria-live="polite" aria-atomic="true">
+          <span id="lightbox-current">1</span> / <span id="lightbox-total">{imagens.length}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  /* Thumbnails */
+  .lightbox-galeria {
+    margin-top: var(--space-8);
+  }
+
+  .thumbs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: var(--space-3);
+  }
+
+  @media (min-width: 768px) {
+    .thumbs-grid {
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    }
+  }
+
+  .thumb-btn {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    aspect-ratio: 4/3;
+    cursor: zoom-in;
+    background-color: var(--color-bg-subtle);
+  }
+
+  .thumb-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform var(--duration-slow) var(--ease-out);
+  }
+
+  .thumb-btn:hover .thumb-img {
+    transform: scale(1.05);
+  }
+
+  .thumb-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(20, 20, 20, 0);
+    color: white;
+    opacity: 0;
+    transition:
+      background-color var(--duration-base) var(--ease-out),
+      opacity var(--duration-base) var(--ease-out);
+  }
+
+  .thumb-btn:hover .thumb-overlay {
+    background-color: rgba(20, 20, 20, 0.4);
+    opacity: 1;
+  }
+
+  /* Modal lightbox */
+  .lightbox-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-4);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--duration-base) var(--ease-out);
+  }
+
+  .lightbox-modal[aria-hidden="false"] {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .lightbox-backdrop {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(10, 10, 10, 0.92);
+    cursor: zoom-out;
+  }
+
+  .lightbox-content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    max-width: min(90vw, 1200px);
+    width: 100%;
+  }
+
+  /* Botão fechar */
+  .lightbox-close {
+    position: fixed;
+    top: var(--space-6);
+    right: var(--space-6);
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255,255,255,0.8);
+    border-radius: var(--radius-full);
+    transition:
+      color var(--duration-fast),
+      background-color var(--duration-fast);
+    z-index: 2;
+  }
+
+  .lightbox-close:hover {
+    color: white;
+    background-color: rgba(255,255,255,0.1);
+  }
+
+  /* Navegação */
+  .lightbox-nav {
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255,255,255,0.7);
+    border-radius: var(--radius-full);
+    transition:
+      color var(--duration-fast),
+      background-color var(--duration-fast);
+  }
+
+  .lightbox-nav:hover {
+    color: white;
+    background-color: rgba(255,255,255,0.1);
+  }
+
+  .lightbox-nav:disabled {
+    opacity: 0.2;
+    cursor: not-allowed;
+  }
+
+  /* Figura */
+  .lightbox-figure {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .lightbox-img {
+    max-height: calc(90dvh - 80px);
+    max-width: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: var(--radius-sm);
+    display: block;
+    transition: opacity var(--duration-fast) var(--ease-out);
+  }
+
+  .lightbox-img.is-loading {
+    opacity: 0.4;
+  }
+
+  .lightbox-caption {
+    font-size: var(--text-sm);
+    color: rgba(255,255,255,0.6);
+    text-align: center;
+    max-width: 60ch;
+  }
+
+  /* Contador */
+  .lightbox-counter {
+    position: fixed;
+    bottom: var(--space-6);
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-wider);
+    color: rgba(255,255,255,0.5);
+  }
+
+  /* Mobile: nav acima/abaixo */
+  @media (max-width: 639px) {
+    .lightbox-content {
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .lightbox-nav {
+      order: 2;
+    }
+
+    .lightbox-figure {
+      order: 1;
+    }
+  }
+</style>
+
+<script>
+  // Lightbox — vanilla JS, navegação completa por teclado
+  interface ImgData { src: string; alt: string }
+
+  // Coleta dados das thumbnails a partir dos atributos do DOM
+  const thumbBtns = document.querySelectorAll<HTMLButtonElement>('.thumb-btn');
+  const modal     = document.getElementById('lightbox-modal') as HTMLElement;
+  const backdrop  = document.getElementById('lightbox-backdrop') as HTMLElement;
+  const img       = document.getElementById('lightbox-img') as HTMLImageElement;
+  const caption   = document.getElementById('lightbox-caption') as HTMLElement;
+  const closeBtn  = document.getElementById('lightbox-close') as HTMLButtonElement;
+  const prevBtn   = document.getElementById('lightbox-prev') as HTMLButtonElement;
+  const nextBtn   = document.getElementById('lightbox-next') as HTMLButtonElement;
+  const currentEl = document.getElementById('lightbox-current') as HTMLElement;
+
+  if (!modal) {
+    // Sem lightbox nesta página
+  } else {
+    const images: ImgData[] = Array.from(thumbBtns).map(btn => ({
+      src: (btn.querySelector('img') as HTMLImageElement).src,
+      alt: (btn.querySelector('img') as HTMLImageElement).alt,
+    }));
+
+    let currentIndex = 0;
+    let previousFocus: HTMLElement | null = null;
+
+    function open(index: number) {
+      currentIndex = index;
+      previousFocus = document.activeElement as HTMLElement;
+      updateImage();
+      modal.setAttribute('aria-hidden', 'false');
+      modal.focus();
+      document.body.style.overflow = 'hidden';
+    }
+
+    function close() {
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      previousFocus?.focus();
+    }
+
+    function updateImage() {
+      const data = images[currentIndex];
+      img.classList.add('is-loading');
+      img.onload = () => img.classList.remove('is-loading');
+      img.src    = data.src;
+      img.alt    = data.alt;
+      caption.textContent = data.alt;
+      currentEl.textContent = String(currentIndex + 1);
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.disabled = currentIndex === images.length - 1;
+    }
+
+    function prev() {
+      if (currentIndex > 0) { currentIndex--; updateImage(); }
+    }
+
+    function next() {
+      if (currentIndex < images.length - 1) { currentIndex++; updateImage(); }
+    }
+
+    // Eventos
+    thumbBtns.forEach((btn, i) => btn.addEventListener('click', () => open(i)));
+    closeBtn.addEventListener('click', close);
+    backdrop.addEventListener('click', close);
+    prevBtn.addEventListener('click', prev);
+    nextBtn.addEventListener('click', next);
+
+    // Teclado
+    document.addEventListener('keydown', e => {
+      if (modal.getAttribute('aria-hidden') === 'true') return;
+      switch (e.key) {
+        case 'Escape':     close(); break;
+        case 'ArrowLeft':  prev();  break;
+        case 'ArrowRight': next();  break;
+      }
+    });
+  }
+</script>

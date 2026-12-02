@@ -1,0 +1,164 @@
+---
+// TrabalhoCard.astro — Card de trabalho para a galeria masonry
+// Recebe os dados da collection e o slug para link
+import { Image } from 'astro:assets';
+
+interface Props {
+  slug: string;
+  title: string;
+  categoria: string;
+  ano: number;
+  capa: ImageMetadata;
+  descricao: string;
+  destaque?: boolean;
+}
+
+const { slug, title, categoria, ano, capa, descricao } = Astro.props;
+---
+
+<article class="trabalho-card">
+  <a href={`/trabalho/${slug}`} class="card-link" aria-label={`Ver projeto: ${title}`}>
+    <figure class="card-figure">
+      <div class="card-media">
+        <Image
+          src={capa}
+          alt={`Capa do trabalho: ${title}`}
+          widths={[400, 600, 800]}
+          sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+          loading="lazy"
+          class="card-image"
+        />
+        <div class="card-overlay" aria-hidden="true">
+          <span class="overlay-label">Ver projeto</span>
+        </div>
+      </div>
+
+      <figcaption class="card-caption">
+        <span class="card-categoria">{categoria}</span>
+        <h2 class="card-title">{title}</h2>
+        <p class="card-descricao">{descricao}</p>
+        <span class="card-ano">{ano}</span>
+      </figcaption>
+    </figure>
+  </a>
+</article>
+
+<style>
+  .trabalho-card {
+    break-inside: avoid;
+    margin-bottom: var(--space-6);
+  }
+
+  .card-link {
+    display: block;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+    transition:
+      transform var(--duration-base) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out);
+  }
+
+  .card-link:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  /* Figura com overlay no hover */
+  .card-figure {
+    margin: 0;
+  }
+
+  .card-media {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card-image {
+    width: 100%;
+    height: auto;
+    display: block;
+    transition: transform var(--duration-slow) var(--ease-out);
+  }
+
+  .card-link:hover .card-image {
+    transform: scale(1.03);
+  }
+
+  .card-overlay {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(20, 20, 20, 0);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color var(--duration-base) var(--ease-out);
+  }
+
+  .card-link:hover .card-overlay {
+    background-color: rgba(20, 20, 20, 0.35);
+  }
+
+  .overlay-label {
+    font-size: var(--text-sm);
+    font-weight: 500;
+    letter-spacing: var(--tracking-wider);
+    text-transform: uppercase;
+    color: #FFFFFF;
+    opacity: 0;
+    transform: translateY(8px);
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      transform var(--duration-base) var(--ease-out);
+  }
+
+  .card-link:hover .overlay-label {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Caption */
+  .card-caption {
+    padding: var(--space-4) var(--space-5) var(--space-5);
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .card-categoria {
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-widest);
+    text-transform: uppercase;
+    color: var(--color-accent);
+    font-weight: 500;
+  }
+
+  .card-title {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-style: italic;
+    font-weight: 400;
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+    margin-top: var(--space-1);
+  }
+
+  .card-descricao {
+    font-size: var(--text-sm);
+    line-height: var(--leading-relaxed);
+    color: var(--color-text-muted);
+    margin-top: var(--space-2);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card-ano {
+    font-size: var(--text-xs);
+    color: var(--color-border-strong);
+    letter-spacing: var(--tracking-wide);
+    margin-top: var(--space-2);
+  }
+</style>

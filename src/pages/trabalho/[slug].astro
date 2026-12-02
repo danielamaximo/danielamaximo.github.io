@@ -1,0 +1,270 @@
+---
+// pages/trabalho/[slug].astro — Página individual de cada projeto
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import Lightbox from '../../components/Lightbox.astro';
+import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
+
+export async function getStaticPaths() {
+  const trabalhos = await getCollection('trabalhos');
+  return trabalhos.map(trabalho => ({
+    params: { slug: trabalho.id },
+    props:  { trabalho },
+  }));
+}
+
+const { trabalho } = Astro.props;
+const { Content } = await render(trabalho);
+
+// Monta lista de imagens para o lightbox (capa + galeria)
+const galeriaImagemSrcs = [trabalho.data.capa, ...trabalho.data.galeria];
+
+// Para o lightbox precisamos da URL da imagem já otimizada
+// Usamos getImage para gerar src string processado pelo astro:assets
+import { getImage } from 'astro:assets';
+
+const galeriaProcessada = await Promise.all(
+  galeriaImagemSrcs.map(async (img) => {
+    const processed = await getImage({ src: img, width: 1200 });
+    return {
+      src: processed.src,
+      alt: `Imagem do trabalho ${trabalho.data.title}`,
+    };
+  })
+);
+
+const categoriaLabel = trabalho.data.categoria;
+const breadcrumbItems = [
+  { href: '/', label: 'Trabalhos' },
+  { href: '#', label: trabalho.data.title },
+];
+---
+
+<BaseLayout
+  title={trabalho.data.title}
+  description={trabalho.data.descricao}
+>
+  <Header />
+
+  <main id="main-content">
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb container" aria-label="Localização na estrutura do site">
+      <ol role="list">
+        {breadcrumbItems.map((item, i) => (
+          <li>
+            {i > 0 && <span aria-hidden="true" class="breadcrumb-sep">/</span>}
+            {item.href === '#'
+              ? <span aria-current="page">{item.label}</span>
+              : <a href={item.href}>{item.label}</a>
+            }
+          </li>
+        ))}
+      </ol>
+    </nav>
+
+    <!-- Header do trabalho -->
+    <header class="trabalho-header container">
+      <div class="header-meta">
+        <span class="trabalho-categoria">{categoriaLabel}</span>
+        <span class="trabalho-ano">{trabalho.data.ano}</span>
+      </div>
+      <h1 class="trabalho-titulo">{trabalho.data.title}</h1>
+      <p class="trabalho-descricao">{trabalho.data.descricao}</p>
+    </header>
+
+    <!-- Imagem capa em destaque -->
+    <figure class="capa-wrapper container" aria-label={`Capa: ${trabalho.data.title}`}>
+      <Image
+        src={trabalho.data.capa}
+        alt={`Capa do trabalho: ${trabalho.data.title}`}
+        widths={[800, 1200, 1600]}
+        sizes="(min-width: 1024px) 80vw, 100vw"
+        loading="eager"
+        class="capa-img"
+      />
+    </figure>
+
+    <!-- Conteúdo Markdown (texto do .md) -->
+    {trabalho.body && (
+      <article class="trabalho-corpo container">
+        <Content />
+      </article>
+    )}
+
+    <!-- Lightbox com galeria completa (capa + galeria) -->
+    {galeriaProcessada.length > 0 && (
+      <section class="lightbox-wrapper container" aria-label="Galeria completa">
+        <h2 class="galeria-titulo">Galeria</h2>
+        <Lightbox imagens={galeriaProcessada} trabalhoTitle={trabalho.data.title} />
+      </section>
+    )}
+
+    <!-- Link voltar -->
+    <nav class="voltar container" aria-label="Voltar">
+      <a href="/" class="voltar-link">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 12H5M12 5l-7 7 7 7"/>
+        </svg>
+        Todos os trabalhos
+      </a>
+    </nav>
+  </main>
+
+  <Footer />
+</BaseLayout>
+
+<style>
+  /* Breadcrumb */
+  .breadcrumb {
+    padding-top: var(--space-6);
+    padding-bottom: var(--space-4);
+  }
+
+  .breadcrumb ol {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+  }
+
+  .breadcrumb li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .breadcrumb a {
+    color: var(--color-text-muted);
+    transition: color var(--duration-fast);
+  }
+
+  .breadcrumb a:hover { color: var(--color-accent); }
+
+  .breadcrumb-sep {
+    color: var(--color-border-strong);
+  }
+
+  /* Header do trabalho */
+  .trabalho-header {
+    padding-block: var(--space-10);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .header-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    margin-bottom: var(--space-4);
+  }
+
+  .trabalho-categoria {
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-widest);
+    text-transform: uppercase;
+    color: var(--color-accent);
+    font-weight: 500;
+  }
+
+  .trabalho-ano {
+    font-size: var(--text-xs);
+    color: var(--color-border-strong);
+    letter-spacing: var(--tracking-wide);
+  }
+
+  .trabalho-titulo {
+    font-family: var(--font-display);
+    font-size: clamp(var(--text-4xl), 6vw, var(--text-6xl));
+    font-style: italic;
+    font-weight: 400;
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-tight);
+    color: var(--color-text);
+  }
+
+  .trabalho-descricao {
+    margin-top: var(--space-5);
+    font-size: var(--text-lg);
+    line-height: var(--leading-relaxed);
+    color: var(--color-text-muted);
+    max-width: var(--max-width-text);
+  }
+
+  /* Imagem capa */
+  .capa-wrapper {
+    padding-block: var(--space-10);
+  }
+
+  .capa-img {
+    width: 100%;
+    max-height: 80vh;
+    object-fit: contain;
+    border-radius: var(--radius-md);
+  }
+
+  /* Corpo do markdown */
+  .trabalho-corpo {
+    padding-bottom: var(--space-10);
+    font-size: var(--text-lg);
+    line-height: var(--leading-relaxed);
+    color: var(--color-text-muted);
+    max-width: var(--max-width-text);
+  }
+
+  .trabalho-corpo :global(p + p) {
+    margin-top: var(--space-4);
+  }
+
+  .trabalho-corpo :global(em) {
+    font-family: var(--font-display);
+    font-size: 1.1em;
+    color: var(--color-text);
+  }
+
+  /* Galeria lightbox */
+  .lightbox-wrapper {
+    padding-bottom: var(--space-12);
+  }
+
+  .galeria-titulo {
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-widest);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    margin-bottom: var(--space-6);
+  }
+
+  /* Voltar */
+  .voltar {
+    padding-bottom: var(--space-16);
+    border-top: 1px solid var(--color-border);
+    padding-top: var(--space-8);
+  }
+
+  .voltar-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    transition: color var(--duration-fast);
+  }
+
+  .voltar-link:hover {
+    color: var(--color-accent);
+  }
+
+  .voltar-link svg {
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  .voltar-link:hover svg {
+    transform: translateX(-3px);
+  }
+</style>

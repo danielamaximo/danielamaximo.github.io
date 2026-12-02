@@ -1,0 +1,159 @@
+---
+// GaleriaMasonry.astro — Grid masonry com filtro por categoria
+// CSS columns masonry (sem JS para o layout); filtro em vanilla JS via Island
+import TrabalhoCard from './TrabalhoCard.astro';
+
+interface TrabalhoItem {
+  slug: string;
+  title: string;
+  categoria: string;
+  ano: number;
+  capa: ImageMetadata;
+  descricao: string;
+  destaque?: boolean;
+}
+
+interface Props {
+  trabalhos: TrabalhoItem[];
+  mostrarFiltro?: boolean;
+}
+
+const { trabalhos, mostrarFiltro = true } = Astro.props;
+
+// Categorias únicas para os botões de filtro
+const categorias = [...new Set(trabalhos.map(t => t.categoria))].sort();
+---
+
+<section class="galeria-section" aria-label="Galeria de trabalhos">
+  {mostrarFiltro && categorias.length > 1 && (
+    <div class="filtro-bar" role="group" aria-label="Filtrar por categoria">
+      <button class="filtro-btn filtro-btn--active" data-filtro="todos" aria-pressed="true">
+        Todos
+      </button>
+      {categorias.map(cat => (
+        <button class="filtro-btn" data-filtro={cat} aria-pressed="false">
+          {cat}
+        </button>
+      ))}
+    </div>
+  )}
+
+  <div class="masonry-grid" id="masonry-grid">
+    {trabalhos.map(trabalho => (
+      <div class="masonry-item" data-categoria={trabalho.categoria}>
+        <TrabalhoCard
+          slug={trabalho.slug}
+          title={trabalho.title}
+          categoria={trabalho.categoria}
+          ano={trabalho.ano}
+          capa={trabalho.capa}
+          descricao={trabalho.descricao}
+          destaque={trabalho.destaque}
+        />
+      </div>
+    ))}
+  </div>
+
+  {trabalhos.length === 0 && (
+    <p class="galeria-vazia">Nenhum trabalho encontrado.</p>
+  )}
+</section>
+
+<style>
+  .galeria-section {
+    padding-block: var(--space-12);
+  }
+
+  /* Filtro */
+  .filtro-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-bottom: var(--space-10);
+  }
+
+  .filtro-btn {
+    font-size: var(--text-xs);
+    font-weight: 500;
+    letter-spacing: var(--tracking-wider);
+    text-transform: uppercase;
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-full);
+    color: var(--color-text-muted);
+    background-color: transparent;
+    transition:
+      color var(--duration-fast),
+      border-color var(--duration-fast),
+      background-color var(--duration-fast);
+  }
+
+  .filtro-btn:hover {
+    color: var(--color-text);
+    border-color: var(--color-text);
+  }
+
+  .filtro-btn--active {
+    color: var(--color-surface);
+    background-color: var(--color-text);
+    border-color: var(--color-text);
+  }
+
+  /* Masonry via CSS columns — sem JS para o layout */
+  .masonry-grid {
+    columns: 1;
+    column-gap: var(--space-6);
+  }
+
+  @media (min-width: 640px) {
+    .masonry-grid { columns: 2; }
+  }
+
+  @media (min-width: 1024px) {
+    .masonry-grid { columns: 3; }
+  }
+
+  .masonry-item {
+    break-inside: avoid;
+    display: block;
+    transition: opacity var(--duration-base) var(--ease-out);
+  }
+
+  .masonry-item.is-hidden {
+    display: none;
+  }
+
+  .galeria-vazia {
+    text-align: center;
+    color: var(--color-text-muted);
+    padding-block: var(--space-16);
+  }
+</style>
+
+<script>
+  // Filtro de categoria — vanilla JS
+  // Astro Island: este script corre apenas no cliente
+  const btns  = document.querySelectorAll<HTMLButtonElement>('.filtro-btn');
+  const items = document.querySelectorAll<HTMLElement>('.masonry-item');
+
+  btns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const filtro = btn.dataset.filtro ?? 'todos';
+
+      // Atualiza estado dos botões
+      btns.forEach(b => {
+        b.classList.remove('filtro-btn--active');
+        b.setAttribute('aria-pressed', 'false');
+      });
+      btn.classList.add('filtro-btn--active');
+      btn.setAttribute('aria-pressed', 'true');
+
+      // Mostra/oculta items
+      items.forEach(item => {
+        const categoria = item.dataset.categoria ?? '';
+        const visivel = filtro === 'todos' || categoria === filtro;
+        item.classList.toggle('is-hidden', !visivel);
+      });
+    });
+  });
+</script>
