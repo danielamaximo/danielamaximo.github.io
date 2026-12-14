@@ -1,9 +1,14 @@
 ---
-// pages/index.astro — Home: apresentação + galeria masonry com destaques
+// pages/index.astro — Home: esboço com efeitos da especificação técnica
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import GaleriaMasonry from '../components/GaleriaMasonry.astro';
+import DiagramacaoGrid from '../components/DiagramacaoGrid.astro';
+import MarqueeClientes from '../components/MarqueeClientes.astro';
+import GaleriaParallax from '../components/GaleriaParallax.astro';
+import ListaProjetosCursor from '../components/ListaProjetosCursor.astro';
+import Sanfona from '../components/Sanfona.astro';
+import ModalContato from '../components/ModalContato.astro';
 import { getCollection } from 'astro:content';
 
 // Todos os trabalhos, ordenados por ano (mais recente primeiro)
@@ -28,8 +33,9 @@ const trabalhos = todosTrabalhos
   <Header />
 
   <main id="main-content">
-    <!-- Hero: apresentação editorial, assimétrica -->
+    <!-- Hero: apresentação editorial, assimétrica + grade de diagramação -->
     <section class="hero" aria-label="Apresentação">
+      <DiagramacaoGrid />
       <div class="hero-inner container">
         <div class="hero-text">
           <h1 class="hero-title">
@@ -41,7 +47,12 @@ const trabalhos = todosTrabalhos
             Imagens que existem antes das palavras.
             Trabalhos editoriais, livros e projetos autorais.
           </p>
-          <a href="/sobre" class="hero-cta">Sobre mim</a>
+          <div class="hero-actions">
+            <a href="/sobre" class="hero-cta">Sobre mim</a>
+            <button type="button" class="hero-cta hero-cta--secondary" data-open-contato>
+              Contato
+            </button>
+          </div>
         </div>
         <div class="hero-aside" aria-hidden="true">
           <span class="hero-label">Daniela Máximo</span>
@@ -51,11 +62,16 @@ const trabalhos = todosTrabalhos
       </div>
     </section>
 
-    <!-- Galeria -->
-    <section class="galeria-wrapper container" aria-label="Todos os trabalhos">
-      <GaleriaMasonry trabalhos={trabalhos} mostrarFiltro={true} />
-    </section>
+    <MarqueeClientes />
+
+    <GaleriaParallax trabalhos={trabalhos} />
+
+    <ListaProjetosCursor trabalhos={trabalhos} />
+
+    <Sanfona />
   </main>
+
+  <ModalContato />
 
   <Footer />
 </BaseLayout>
@@ -63,12 +79,16 @@ const trabalhos = todosTrabalhos
 <style>
   /* Hero assimétrico: texto à esquerda, aside vertical à direita */
   .hero {
+    position: relative;
+    overflow: hidden;
     padding-top: var(--space-20);
     padding-bottom: var(--space-16);
     border-bottom: 1px solid var(--color-border);
   }
 
   .hero-inner {
+    position: relative;
+    z-index: 1;
     display: grid;
     grid-template-columns: 1fr;
     gap: var(--space-10);
@@ -105,9 +125,18 @@ const trabalhos = todosTrabalhos
     max-width: 38ch;
   }
 
-  .hero-cta {
-    display: inline-block;
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-6);
     margin-top: var(--space-8);
+  }
+
+  .hero-cta {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     font-size: var(--text-sm);
     font-weight: 500;
     letter-spacing: var(--tracking-wider);
@@ -118,6 +147,11 @@ const trabalhos = todosTrabalhos
     transition:
       color var(--duration-fast) var(--ease-out),
       border-color var(--duration-fast) var(--ease-out);
+  }
+
+  .hero-cta--secondary {
+    color: var(--color-accent);
+    border-bottom-color: var(--color-accent);
   }
 
   .hero-cta:hover {

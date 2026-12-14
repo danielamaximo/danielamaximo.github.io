@@ -1,0 +1,87 @@
+---
+// MarqueeClientes.astro — Faixa contínua de editoras e clientes em CSS puro (Seção 4.2)
+const editoras = [
+  'Editora Primeiros Passos',
+  'Revista Botânica',
+  'Galeria Íris',
+  'Salão Carioca de Ilustração',
+  'Companhia das Letrinhas',
+  'Editora 34',
+  'Sesc Edições',
+  'Cosac Naify',
+];
+---
+
+<section class="marquee-section" aria-label="Editoras e parceiros">
+  <div class="marquee" tabindex="0" aria-label="Lista de editoras e parceiros em movimento contínuo">
+    <div class="marquee__track">
+      {editoras.map((nome) => (
+        <span class="marquee__item">{nome}</span>
+      ))}
+      {editoras.map((nome) => (
+        <span class="marquee__item" aria-hidden="true">{nome}</span>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .marquee-section {
+    padding-block: var(--space-8);
+    border-bottom: 1px solid var(--color-border);
+    background-color: var(--color-bg);
+  }
+
+  .marquee {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+
+  .marquee__track {
+    display: flex;
+    align-items: center;
+    gap: 3rem;
+    width: max-content;
+    animation: marquee 35s linear infinite;
+  }
+
+  .marquee:hover .marquee__track,
+  .marquee:focus-within .marquee__track {
+    animation-play-state: paused;
+  }
+
+  .marquee__item {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: var(--text-xl);
+    color: var(--color-text-muted);
+    opacity: 0.7;
+    white-space: nowrap;
+    transition: color var(--dur-base) var(--ease-out), opacity var(--dur-base) var(--ease-out);
+  }
+
+  .marquee__item:hover {
+    color: var(--color-accent);
+    opacity: 1;
+  }
+
+  @keyframes marquee {
+    to {
+      transform: translateX(calc(-50% - 1.5rem));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marquee__track {
+      animation: none;
+      flex-wrap: wrap;
+      width: auto;
+      justify-content: center;
+      gap: 1.5rem 2.5rem;
+    }
+    .marquee__item[aria-hidden="true"] {
+      display: none;
+    }
+  }
+</style>

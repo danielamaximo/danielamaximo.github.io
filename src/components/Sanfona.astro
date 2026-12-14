@@ -1,0 +1,166 @@
+---
+// Sanfona.astro — Detalhes do processo / FAQ com grid-template-rows (Seção 4.5)
+const itens = [
+  {
+    id: 'faq-1',
+    pergunta: 'Como funciona o processo de ilustração para livros?',
+    resposta:
+      'Começamos pela leitura do manuscrito e alinhamento de público e paleta. Em seguida apresento esboços de direção visual e, após aprovação, sigo para a arte final em alta resolução pronta para gráfica.',
+  },
+  {
+    id: 'faq-2',
+    pergunta: 'Qual o prazo médio para um projeto editorial?',
+    resposta:
+      'Capas e matérias editoriais costumam levar de 1 a 3 semanas. Livros ilustrados completos variam entre 4 e 10 semanas, dependendo da quantidade de páginas duplas e complexidade.',
+  },
+  {
+    id: 'faq-3',
+    pergunta: 'Você trabalha com editoras fora do Rio de Janeiro?',
+    resposta:
+      'Sim. Atendo editoras, estúdios e autores independentes em todo o Brasil e no exterior, com reuniões online e entrega de arquivos fechados no padrão gráfico solicitado.',
+  },
+];
+---
+
+<section class="sanfona-section container" aria-label="Perguntas frequentes">
+  <h2 class="section-kicker">Processo &amp; Dúvidas</h2>
+
+  <div class="sanfona-lista" id="sanfona-lista">
+    {itens.map((item) => (
+      <div class="acc">
+        <h3 class="acc__heading">
+          <button
+            type="button"
+            class="acc__trigger"
+            aria-expanded="false"
+            aria-controls={item.id}
+          >
+            <span>{item.pergunta}</span>
+            <span class="acc__icon" aria-hidden="true">+</span>
+          </button>
+        </h3>
+        <div id={item.id} class="acc__panel" hidden>
+          <div>
+            <p class="acc__body">{item.resposta}</p>
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .sanfona-section {
+    padding-block: var(--space-16);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .section-kicker {
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-widest);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    font-weight: 500;
+    margin-bottom: var(--space-8);
+  }
+
+  .sanfona-lista {
+    border-top: 1px solid var(--color-border);
+    max-width: 72ch;
+  }
+
+  .acc {
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .acc__trigger {
+    width: 100%;
+    min-height: 44px;
+    padding-block: var(--space-5);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6);
+    text-align: left;
+    font-size: var(--text-lg);
+    font-weight: 500;
+    color: var(--color-text);
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+
+  .acc__trigger:hover {
+    color: var(--color-accent);
+  }
+
+  .acc__icon {
+    font-family: var(--font-mono);
+    font-size: var(--text-xl);
+    line-height: 1;
+    color: var(--color-accent);
+    flex-shrink: 0;
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+
+  .acc.open .acc__icon {
+    transform: rotate(45deg);
+  }
+
+  .acc__panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--dur-base) var(--ease-out);
+  }
+
+  .acc__panel[hidden] {
+    display: grid;
+  }
+
+  .acc__panel > div {
+    overflow: hidden;
+  }
+
+  .acc.open .acc__panel {
+    grid-template-rows: 1fr;
+  }
+
+  .acc__body {
+    padding-bottom: var(--space-6);
+    font-size: var(--text-base);
+    line-height: var(--leading-relaxed);
+    color: var(--color-text-muted);
+    max-width: var(--max-width-text);
+  }
+</style>
+
+<script>
+  const lista = document.getElementById('sanfona-lista');
+  if (lista) {
+    const items = lista.querySelectorAll<HTMLElement>('.acc');
+    items.forEach((acc) => {
+      const btn = acc.querySelector<HTMLButtonElement>('.acc__trigger');
+      const panel = acc.querySelector<HTMLElement>('.acc__panel');
+      if (!btn || !panel) return;
+
+      btn.addEventListener('click', () => {
+        const isOpen = acc.classList.contains('open');
+
+        // Fecha os demais (um item aberto por vez)
+        items.forEach((other) => {
+          if (other !== acc) {
+            other.classList.remove('open');
+            other.querySelector('.acc__trigger')?.setAttribute('aria-expanded', 'false');
+            other.querySelector('.acc__panel')?.setAttribute('hidden', '');
+          }
+        });
+
+        acc.classList.toggle('open', !isOpen);
+        btn.setAttribute('aria-expanded', String(!isOpen));
+        if (isOpen) {
+          panel.setAttribute('hidden', '');
+        } else {
+          panel.removeAttribute('hidden');
+        }
+      });
+    });
+  }
+</script>

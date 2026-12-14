@@ -1,0 +1,80 @@
+---
+// DiagramacaoGrid.astro — Grade de diagramação 12x8 que se desenha na abertura (Seção 4.8)
+// Executa uma única vez; desligada em prefers-reduced-motion: reduce
+const cols = Array.from({ length: 13 }, (_, i) => (i / 12) * 1200);
+const rows = Array.from({ length: 9 }, (_, i) => (i / 8) * 600);
+---
+
+<div class="diagramacao-grid" aria-hidden="true">
+  <svg viewBox="0 0 1200 600" preserveAspectRatio="none" class="grid-svg">
+    {cols.map((x, idx) => (
+      <line
+        x1={x}
+        y1="0"
+        x2={x}
+        y2="600"
+        class="grid-line grid-line--v"
+        style={`--delay: ${idx * 80}ms`}
+      />
+    ))}
+    {rows.map((y, idx) => (
+      <line
+        x1="0"
+        y1={y}
+        x2="1200"
+        y2={y}
+        class="grid-line grid-line--h"
+        style={`--delay: ${(cols.length + idx) * 80}ms`}
+      />
+    ))}
+  </svg>
+</div>
+
+<style>
+  .diagramacao-grid {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+
+  .grid-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .grid-line {
+    stroke: var(--color-accent);
+    stroke-width: 1;
+    stroke-opacity: 0.35;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .grid-line--v {
+    stroke-dasharray: 600;
+    stroke-dashoffset: 600;
+    animation: draw-line 2.2s var(--ease-out) var(--delay, 0ms) forwards;
+  }
+
+  .grid-line--h {
+    stroke-dasharray: 1200;
+    stroke-dashoffset: 1200;
+    animation: draw-line 2.2s var(--ease-out) var(--delay, 0ms) forwards;
+  }
+
+  @keyframes draw-line {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .grid-line--v,
+    .grid-line--h {
+      stroke-dashoffset: 0;
+      animation: none;
+    }
+  }
+</style>

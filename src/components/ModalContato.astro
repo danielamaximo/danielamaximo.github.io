@@ -1,0 +1,146 @@
+---
+// ModalContato.astro — Modal nativo <dialog> com showModal() (Seção 4.6)
+---
+
+<dialog id="modal-contato" class="contato-dialog" aria-labelledby="modal-contato-titulo">
+  <div class="dialog-inner">
+    <header class="dialog-header">
+      <h2 id="modal-contato-titulo" class="dialog-titulo">Vamos conversar</h2>
+      <button type="button" id="modal-contato-fechar" class="dialog-close" aria-label="Fechar modal">
+        &times;
+      </button>
+    </header>
+
+    <p class="dialog-sub">
+      Para orçamentos de livros, capas, ilustrações editoriais ou encomendas, envie um e-mail direto:
+    </p>
+
+    <a href="mailto:oi@danielamaximo.com.br" class="dialog-email">
+      oi@danielamaximo.com.br
+    </a>
+
+    <p class="dialog-meta">
+      Rio de Janeiro, Brasil &mdash; Atendimento remoto para todo o país e exterior.
+    </p>
+  </div>
+</dialog>
+
+<style>
+  .contato-dialog {
+    margin: auto;
+    width: min(92vw, 560px);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    padding: var(--space-8);
+    box-shadow: var(--shadow-lg);
+    opacity: 0;
+    transform: translateY(16px);
+    transition:
+      opacity 250ms var(--ease-out),
+      transform 250ms var(--ease-out);
+  }
+
+  .contato-dialog[open] {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .contato-dialog::backdrop {
+    background-color: rgba(20, 20, 20, 0.55);
+    transition: opacity 250ms var(--ease-out);
+  }
+
+  .dialog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-bottom: var(--space-4);
+  }
+
+  .dialog-titulo {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 400;
+    font-size: var(--text-3xl);
+    color: var(--color-text);
+  }
+
+  .dialog-close {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--text-2xl);
+    color: var(--color-text-muted);
+    border-radius: var(--radius-full);
+    transition: color var(--dur-fast), background-color var(--dur-fast);
+  }
+
+  .dialog-close:hover {
+    color: var(--color-text);
+    background-color: var(--color-bg-subtle);
+  }
+
+  .dialog-sub {
+    font-size: var(--text-base);
+    line-height: var(--leading-relaxed);
+    color: var(--color-text-muted);
+    margin-bottom: var(--space-6);
+  }
+
+  .dialog-email {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: var(--text-2xl);
+    color: var(--color-accent);
+    border-bottom: 1px solid var(--color-accent);
+    padding-bottom: 2px;
+    margin-bottom: var(--space-6);
+  }
+
+  .dialog-meta {
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-wide);
+    color: var(--color-text-muted);
+  }
+</style>
+
+<script>
+  const dialog = document.getElementById('modal-contato') as HTMLDialogElement | null;
+  const closeBtn = document.getElementById('modal-contato-fechar');
+  let lastTrigger: HTMLElement | null = null;
+
+  function openModal(trigger?: HTMLElement | null) {
+    if (!dialog) return;
+    lastTrigger = trigger ?? (document.activeElement as HTMLElement | null);
+    document.body.style.overflow = 'hidden';
+    dialog.showModal();
+  }
+
+  function closeModal() {
+    if (!dialog) return;
+    dialog.close();
+    document.body.style.overflow = '';
+    lastTrigger?.focus();
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-open-contato]').forEach((btn) => {
+    btn.addEventListener('click', () => openModal(btn));
+  });
+
+  closeBtn?.addEventListener('click', closeModal);
+
+  dialog?.addEventListener('click', (e) => {
+    if (e.target === dialog) closeModal();
+  });
+
+  dialog?.addEventListener('cancel', (e) => {
+    e.preventDefault();
+    closeModal();
+  });
+</script>

@@ -77,9 +77,13 @@
   --shadow-lg: 0 12px 32px rgba(20, 20, 20, 0.10), 0 4px 8px rgba(20, 20, 20, 0.05);
 
   /* --- Transições --- */
-  --ease-out:   cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out:   cubic-bezier(.2, .7, .2, 1);
   --ease-in:    cubic-bezier(0.4, 0, 1, 1);
   --ease-inout: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-fast:   150ms;
+  --dur-base:   300ms;
+  --dur-slow:   600ms;
+  --dur-hero:   900ms;
   --duration-fast:   150ms;
   --duration-base:   250ms;
   --duration-slow:   400ms;
@@ -170,7 +174,17 @@ ul, ol {
 
 /* Focus visible acessível */
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 3px solid var(--color-accent);
   outline-offset: 3px;
   border-radius: var(--radius-sm);
+}
+
+/* Movimento reduzido (acessibilidade) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

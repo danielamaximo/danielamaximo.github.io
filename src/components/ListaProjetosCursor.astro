@@ -1,0 +1,270 @@
+---
+// ListaProjetosCursor.astro — Lista de projetos com prévia que segue o cursor (Seção 4.3)
+// Desktop (hover: hover) and (pointer: fine): prévia 260x340px com interpolação suave
+// Touch (hover: none): miniatura fixa 64x85px à esquerda de cada linha
+import { Image, getImage } from 'astro:assets';
+
+interface TrabalhoItem {
+  slug: string;
+  title: string;
+  categoria: string;
+  ano: number;
+  capa: ImageMetadata;
+}
+
+interface Props {
+  trabalhos: TrabalhoItem[];
+}
+
+const { trabalhos } = Astro.props;
+
+const itensComPreview = await Promise.all(
+  trabalhos.map(async (t) => {
+    const preview = await getImage({ src: t.capa, width: 520 });
+    return {
+      ...t,
+      previewSrc: preview.src,
+    };
+  })
+);
+---
+
+<section class="projetos-lista-section container" aria-label="Índice de projetos">
+  <div class="section-header">
+    <h2 class="section-kicker">Índice de Projetos</h2>
+  </div>
+
+  <ul class="projetos-lista" id="projetos-lista" role="list">
+    {itensComPreview.map((t) => (
+      <li class="projeto-item">
+        <a
+          href={`/trabalho/${t.slug}`}
+          class="projeto-link"
+          data-preview-src={t.previewSrc}
+          data-preview-alt={`Prévia de ${t.title}`}
+        >
+          <span class="projeto-thumb-touch" aria-hidden="true">
+            <Image
+              src={t.capa}
+              alt=""
+              width={128}
+              height={170}
+              loading="lazy"
+              class="thumb-touch-img"
+            />
+          </span>
+          <span class="projeto-titulo">{t.title}</span>
+          <span class="projeto-meta">
+            <span class="projeto-cat">{t.categoria}</span>
+            <span class="projeto-ano">{t.ano}</span>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  <div class="cursor-preview" id="cursor-preview" aria-hidden="true">
+    <img id="cursor-preview-img" src="" alt="" />
+  </div>
+</section>
+
+<style>
+  .projetos-lista-section {
+    padding-block: var(--space-16);
+  }
+
+  .section-header {
+    margin-bottom: var(--space-6);
+  }
+
+  .section-kicker {
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-widest);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    font-weight: 500;
+  }
+
+  .projetos-lista {
+    border-top: 1px solid color-mix(in srgb, var(--color-text) 25%, transparent);
+  }
+
+  .projeto-item {
+    border-bottom: 1px solid color-mix(in srgb, var(--color-text) 25%, transparent);
+  }
+
+  .projeto-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: 72px;
+    padding-block: var(--space-4);
+    padding-left: 0;
+    transition: padding-left var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);
+  }
+
+  .projeto-link:hover,
+  .projeto-link:focus-visible {
+    padding-left: 16px;
+    color: var(--color-accent);
+  }
+
+  .projeto-titulo {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(1.4rem, 3.5vw, 2.6rem);
+    line-height: 1.1;
+    flex: 1;
+  }
+
+  .projeto-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    flex-shrink: 0;
+  }
+
+  .projeto-cat {
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-widest);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .projeto-ano {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+
+  /* Miniatura fixa apenas em touch */
+  .projeto-thumb-touch {
+    display: none;
+    width: 64px;
+    height: 85px;
+    flex-shrink: 0;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background-color: var(--color-bg-subtle);
+  }
+
+  .thumb-touch-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  @media (hover: none) {
+    .projeto-thumb-touch {
+      display: block;
+    }
+    .cursor-preview {
+      display: none !important;
+    }
+  }
+
+  /* Prévia flutuante desktop */
+  .cursor-preview {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 260px;
+    height: 340px;
+    pointer-events: none;
+    z-index: 200;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    opacity: 0;
+    transform: translate3d(-9999px, -9999px, 0) scale(0.9);
+    transition: opacity 250ms var(--ease-out), transform 250ms var(--ease-out);
+    will-change: transform, opacity;
+  }
+
+  .cursor-preview.is-visible {
+    opacity: 1;
+  }
+
+  .cursor-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cursor-preview {
+      display: none !important;
+    }
+  }
+</style>
+
+<script>
+  const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const lista = document.getElementById('projetos-lista');
+  const preview = document.getElementById('cursor-preview');
+  const previewImg = document.getElementById('cursor-preview-img') as HTMLImageElement | null;
+
+  if (canHover && !reduceMotion && lista && preview && previewImg) {
+    let targetX = 0;
+    let targetY = 0;
+    let posX = 0;
+    let posY = 0;
+    let active = false;
+    let rafId = 0;
+
+    const previewW = 260;
+    const previewH = 340;
+    const offset = 24;
+
+    function clampPosition(x: number, y: number) {
+      const maxX = window.innerWidth - previewW - 12;
+      const maxY = window.innerHeight - previewH - 12;
+      const cx = Math.max(12, Math.min(x + offset, maxX));
+      const cy = Math.max(12, Math.min(y - previewH / 2, maxY));
+      return { cx, cy };
+    }
+
+    function animate() {
+      if (!active || !preview) return;
+      posX += (targetX - posX) * 0.15;
+      posY += (targetY - posY) * 0.15;
+      const scale = preview.classList.contains('is-visible') ? 1 : 0.9;
+      preview.style.transform = `translate3d(${posX.toFixed(1)}px, ${posY.toFixed(1)}px, 0) scale(${scale})`;
+      rafId = requestAnimationFrame(animate);
+    }
+
+    lista.querySelectorAll<HTMLAnchorElement>('.projeto-link').forEach((link) => {
+      link.addEventListener('mouseenter', (e) => {
+        const src = link.dataset.previewSrc;
+        if (!src) return;
+        previewImg.src = src;
+        previewImg.alt = link.dataset.previewAlt ?? '';
+        const { cx, cy } = clampPosition(e.clientX, e.clientY);
+        targetX = cx;
+        targetY = cy;
+        if (!active) {
+          posX = cx;
+          posY = cy;
+          active = true;
+          rafId = requestAnimationFrame(animate);
+        }
+        preview.classList.add('is-visible');
+      });
+
+      link.addEventListener('mousemove', (e) => {
+        const { cx, cy } = clampPosition(e.clientX, e.clientY);
+        targetX = cx;
+        targetY = cy;
+      });
+    });
+
+    lista.addEventListener('mouseleave', () => {
+      active = false;
+      cancelAnimationFrame(rafId);
+      preview.classList.remove('is-visible');
+    });
+  }
+</script>
