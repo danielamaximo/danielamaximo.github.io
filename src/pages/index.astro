@@ -5,7 +5,6 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import DiagramacaoGrid from '../components/DiagramacaoGrid.astro';
 import MarqueeClientes from '../components/MarqueeClientes.astro';
-import GaleriaParallax from '../components/GaleriaParallax.astro';
 import ListaProjetosCursor from '../components/ListaProjetosCursor.astro';
 import Sanfona from '../components/Sanfona.astro';
 import ModalContato from '../components/ModalContato.astro';
@@ -63,8 +62,6 @@ const trabalhos = todosTrabalhos
     </section>
 
     <MarqueeClientes />
-
-    <GaleriaParallax trabalhos={trabalhos} />
 
     <ListaProjetosCursor trabalhos={trabalhos} />
 
